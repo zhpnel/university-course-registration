@@ -8,37 +8,26 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class EnrollmentRepository {
-    private final Map<String, Enrollment> enrollments = new HashMap<>();
+public class EnrollmentRepository extends Repository<Enrollment> {
     private final Path storageFile = Paths.get("data", "enrollments.txt");
 
+    @Override
     public void save(Enrollment enrollment) {
-        enrollments.put(enrollment.getId(), enrollment);
+        super.save(enrollment);
         saveToFile();
     }
 
-    public Optional<Enrollment> findById(String id) {
-        return Optional.ofNullable(enrollments.get(id));
-    }
-
-    public List<Enrollment> findAll() {
-        return new ArrayList<>(enrollments.values());
-    }
-
     public List<Enrollment> findByStudentId(String studentId) {
-        return enrollments.values().stream()
+        return items.values().stream()
                 .filter(e -> e.getStudent().getId().equals(studentId))
                 .collect(Collectors.toList());
     }
 
     public List<Enrollment> findByCourseCode(String courseCode) {
-        return enrollments.values().stream()
+        return items.values().stream()
                 .filter(e -> e.getCourse().getCode().equals(courseCode))
                 .collect(Collectors.toList());
     }
@@ -48,7 +37,7 @@ public class EnrollmentRepository {
             if (storageFile.getParent() != null) {
                 Files.createDirectories(storageFile.getParent());
             }
-            List<String> lines = enrollments.values().stream()
+            List<String> lines = items.values().stream()
                     .map(e -> e.getId() + ";" + e.getStudent().getId() + ";" + e.getCourse().getCode())
                     .collect(Collectors.toList());
             Files.write(storageFile, lines, StandardCharsets.UTF_8);
